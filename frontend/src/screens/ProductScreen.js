@@ -8,6 +8,10 @@ import ListGroup from 'react-bootstrap/ListGroup';
 import Badge from 'react-bootstrap/Badge';
 import Button from 'react-bootstrap/Button';
 import Rating from '../components/Rating';
+import InteractiveRating from '../components/InteractiveRating';
+import VirtualTryOn from '../components/VirtualTryOn';
+import AISizeGuide from '../components/AISizeGuide';
+import ARVisualization from '../components/ARVisualization';
 import { Helmet } from 'react-helmet-async';
 import LoadingBox from '../components/LoadingBox';
 import MessageBox from '../components/MessageBox';
@@ -32,6 +36,12 @@ const reducer = (state, action) => {
       return { ...state, loadingCreateReview: false };
     case 'CREATE_FAIL':
       return { ...state, loadingCreateReview: false };
+    case 'DELETE_REQUEST':
+      return { ...state, loadingDeleteReview: true };
+    case 'DELETE_SUCCESS':
+      return { ...state, loadingDeleteReview: false };
+    case 'DELETE_FAIL':
+      return { ...state, loadingDeleteReview: false };
     //for product
     case 'FETCH_REQUEST':
       return { ...state, loading: true };
@@ -54,6 +64,12 @@ function ProductScreen() {
   // State variables for rating and comment inputs
   const [rating, setRating] = useState(0);
   const [comment, setComment] = useState('');
+  
+  // AI Modal states
+  const [showVirtualTryOn, setShowVirtualTryOn] = useState(false);
+  const [showSizeGuide, setShowSizeGuide] = useState(false);
+  const [showARVisualization, setShowARVisualization] = useState(false);
+  
   const navigate = useNavigate();
 
   // Extracting parameters from the URL using useParams
@@ -61,7 +77,7 @@ function ProductScreen() {
   const { slug } = params;
 
   // useReducer to manage state and dispatch actions using the defined reducer
-  const [{ loading, error, product, loadingCreateReview }, dispatch] =
+  const [{ loading, error, product, loadingCreateReview, loadingDeleteReview }, dispatch] =
     useReducer(reducer, {
       product: [],
       loading: true,
@@ -103,7 +119,7 @@ function ProductScreen() {
     //ajax request to current product to check if the product stock is less than the quantity im going to add to the cart
     const { data } = await axios.get(`/api/products/${product._id}`);
     if (data.countInStock < quantity) {
-      window.alert('Sorry. Product is out of stock');
+      toast.error('Sorry. Product is out of stock');
       return;
     }
 
@@ -157,6 +173,36 @@ function ProductScreen() {
     } catch (error) {
       toast.error(getError(error));
       dispatch({ type: 'CREATE_FAIL' });
+    }
+  };
+
+  // Event handler for deleting a review
+  const deleteReviewHandler = async (reviewId) => {
+    if (window.confirm('Are you sure you want to delete this review?')) {
+      try {
+        dispatch({ type: 'DELETE_REQUEST' });
+        
+        const { data } = await axios.delete(
+          `/api/products/${product._id}/reviews/${reviewId}`,
+          {
+            headers: { Authorization: `Bearer ${userInfo.token}` },
+          }
+        );
+
+        dispatch({ type: 'DELETE_SUCCESS' });
+        toast.success('Review deleted successfully');
+
+        // Remove the review from the product reviews array
+        product.reviews = product.reviews.filter((review) => review._id !== reviewId);
+        product.numReviews = data.numReviews;
+        product.rating = data.rating;
+
+        // Refresh the product in the global state
+        dispatch({ type: 'REFRESH_PRODUCT', payload: product });
+      } catch (error) {
+        toast.error(getError(error));
+        dispatch({ type: 'DELETE_FAIL' });
+      }
     }
   };
 
@@ -225,13 +271,79 @@ function ProductScreen() {
                 {/*conditionally render the Add to Cart button*/}
                 {product.countInStock > 0 && (
                   <ListGroup.Item>
-                    <div className="d-grid">
+                    <div className="d-grid gap-2">
                       <Button onClick={addToCartHandler} variant="primary">
+                        <i className="fas fa-shopping-cart me-2"></i>
                         Add to Cart
                       </Button>
+                      
+                      {/* AI Features Buttons */}
+                      <Row className="g-2">
+                        <Col xs={4}>
+                          <Button 
+                            variant="outline-success" 
+                            size="sm" 
+                            className="w-100 ai-feature-btn"
+                            onClick={() => setShowVirtualTryOn(true)}
+                          >
+                            <i className="fas fa-magic d-block"></i>
+                            <small>Try On</small>
+                          </Button>
+                        </Col>
+                        <Col xs={4}>
+                          <Button 
+                            variant="outline-info" 
+                            size="sm" 
+                            className="w-100 ai-feature-btn"
+                            onClick={() => setShowSizeGuide(true)}
+                          >
+                            <i className="fas fa-ruler d-block"></i>
+                            <small>Size AI</small>
+                          </Button>
+                        </Col>
+                        <Col xs={4}>
+                          <Button 
+                            variant="outline-warning" 
+                            size="sm" 
+                            className="w-100 ai-feature-btn"
+                            onClick={() => setShowARVisualization(true)}
+                          >
+                            <i className="fas fa-eye d-block"></i>
+                            <small>AR View</small>
+                          </Button>
+                        </Col>
+                      </Row>
                     </div>
                   </ListGroup.Item>
                 )}
+                
+                {/* AI Features Section */}
+                <ListGroup.Item>
+                  <h6 className="mb-3">🤖 AI Shopping Assistant</h6>
+                  <div className="d-grid gap-2">
+                    <Button 
+                      variant="info" 
+                      size="sm"
+                      onClick={() => setShowVirtualTryOn(true)}
+                    >
+                      👗 Virtual Try-On
+                    </Button>
+                    <Button 
+                      variant="success" 
+                      size="sm"
+                      onClick={() => setShowSizeGuide(true)}
+                    >
+                      📏 AI Size Guide
+                    </Button>
+                    <Button 
+                      variant="warning" 
+                      size="sm"
+                      onClick={() => setShowARVisualization(true)}
+                    >
+                      🥽 AR Visualization
+                    </Button>
+                  </div>
+                </ListGroup.Item>
               </ListGroup>
             </Card.Body>
           </Card>
@@ -248,10 +360,24 @@ function ProductScreen() {
         <ListGroup>
           {product.reviews.map((review) => (
             <ListGroup.Item key={review._id}>
-              <strong>{review.name}</strong>
-              <Rating rating={review.rating} caption=" "></Rating>
-              <p>{review.createdAt.substring(0, 10)}</p>
-              <p>{review.comment}</p>
+              <div className="d-flex justify-content-between align-items-start">
+                <div className="flex-grow-1">
+                  <strong>{review.name}</strong>
+                  <Rating rating={review.rating} caption=" "></Rating>
+                  <p>{review.createdAt.substring(0, 10)}</p>
+                  <p>{review.comment}</p>
+                </div>
+                {userInfo && userInfo.name === review.name && (
+                  <Button
+                    variant="outline-danger"
+                    size="sm"
+                    onClick={() => deleteReviewHandler(review._id)}
+                    disabled={loadingDeleteReview}
+                  >
+                    {loadingDeleteReview ? 'Deleting...' : 'Delete'}
+                  </Button>
+                )}
+              </div>
             </ListGroup.Item>
           ))}
         </ListGroup>
@@ -261,18 +387,11 @@ function ProductScreen() {
               <h2>Write a customer review</h2>
               <Form.Group className="mb-3" controlId="rating">
                 <Form.Label>Rating</Form.Label>
-                <Form.Select
-                  aria-label="Rating"
-                  value={rating}
-                  onChange={(e) => setRating(e.target.value)}
-                >
-                  <option value="">Select...</option>
-                  <option value="1">1- Poor</option>
-                  <option value="2">2- Fair</option>
-                  <option value="3">3- Good</option>
-                  <option value="4">4- Very good</option>
-                  <option value="5">5- Excelent</option>
-                </Form.Select>
+                <InteractiveRating 
+                  rating={rating} 
+                  setRating={setRating}
+                  size="1.5em"
+                />
               </Form.Group>
               <FloatingLabel
                 controlId="floatingTextarea"
@@ -305,6 +424,25 @@ function ProductScreen() {
           )}
         </div>
       </div>
+      
+      {/* AI Feature Modals */}
+      <VirtualTryOn 
+        product={product}
+        show={showVirtualTryOn}
+        onHide={() => setShowVirtualTryOn(false)}
+      />
+      
+      <AISizeGuide 
+        product={product}
+        show={showSizeGuide}
+        onHide={() => setShowSizeGuide(false)}
+      />
+      
+      <ARVisualization 
+        product={product}
+        show={showARVisualization}
+        onHide={() => setShowARVisualization(false)}
+      />
     </div>
   );
 }

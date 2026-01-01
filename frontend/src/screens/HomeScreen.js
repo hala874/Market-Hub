@@ -1,12 +1,12 @@
 import React from 'react';
 import axios from 'axios';
-import logger from 'use-reducer-logger';
 import { useEffect, useReducer } from 'react';
 import { Row, Col } from 'react-bootstrap';
 import Product from '../components/Product';
 import { Helmet } from 'react-helmet-async';
 import LoadingBox from '../components/LoadingBox';
 import MessageBox from '../components/MessageBox';
+import HeroCarousel from '../components/HeroCarousel';
 
 
 // Common pattern code (useReducer, reducer, useEffect) for handling asynchronous operations, such fetching data. (helps in organizing and handling state logic).
@@ -43,12 +43,11 @@ export default function HomeScreen() {
   // The initial state includes product (initially an empty array), loading (initially true), and error (initially an empty string).
   // returns an 'array' with the current state and the 'dispatch function'.
   // 'dispatch' used to call an action and update the state.
-  const [{ loading, error, product }, dispatch] = useReducer (logger(reducer), {
+  const [{ loading, error, product }, dispatch] = useReducer (reducer, {
     product: [],
     loading: true,
     error: '',
   });
-  //(logger used to log the state changes in the console)
 
 
 
@@ -82,10 +81,13 @@ export default function HomeScreen() {
   return (
     <div>
       <Helmet>
-        <title>Anastacia</title>
+        <title>MarketHub</title>
       </Helmet>
-      <h1>Features Products</h1>
-      <br></br>
+      
+      {/* Hero Carousel */}
+      <HeroCarousel />
+      
+      <h1 className="text-center mb-4">Featured Products</h1>
       <div className="products">
         {/*Conditional rendering- if loading is true show loading box*/}
         {loading ? (

@@ -6,6 +6,7 @@ import Row from 'react-bootstrap/Row';
 import Col from 'react-bootstrap/Col';
 import ListGroup from 'react-bootstrap/ListGroup';
 import Card from 'react-bootstrap/Card';
+import Button from 'react-bootstrap/Button';
 import { Link } from 'react-router-dom';
 import LoadingBox from '../components/LoadingBox';
 import MessageBox from '../components/MessageBox';
@@ -335,18 +336,141 @@ export default function OrderScreen () {
                 */}
                 {!order.isPaid && (
                   <ListGroup.Item>
-                    {isPending ? (
-                      <LoadingBox />
+                    {order.paymentMethod === 'Cash on Delivery' ? (
+                      <div>
+                        <MessageBox variant="info">
+                          Cash on Delivery - Payment will be collected upon delivery
+                        </MessageBox>
+                        <Button
+                          type="button"
+                          onClick={async () => {
+                            try {
+                              dispatch({ type: 'PAY_REQUEST' });
+                              const { data } = await axios.put(
+                                `/api/orders/${order._id}/pay`,
+                                { 
+                                  id: 'CASH_ON_DELIVERY',
+                                  status: 'COMPLETED',
+                                  payer: { email_address: userInfo.email }
+                                },
+                                {
+                                  headers: { authorization: `Bearer ${userInfo.token}` },
+                                }
+                              );
+                              dispatch({ type: 'PAY_SUCCESS', payload: data });
+                              toast.success('Order marked as paid');
+                            } catch (err) {
+                              dispatch({ type: 'PAY_FAIL', payload: getError(err) });
+                              toast.error(getError(err));
+                            }
+                          }}
+                        >
+                          Mark as Paid (Test)
+                        </Button>
+                      </div>
+                    ) : order.paymentMethod === 'PayPal' ? (
+                      <div>
+                        <MessageBox variant="info">
+                          PayPal Test Payment - Click below to simulate payment
+                        </MessageBox>
+                        <Button
+                          type="button"
+                          variant="primary"
+                          onClick={async () => {
+                            try {
+                              dispatch({ type: 'PAY_REQUEST' });
+                              const { data } = await axios.put(
+                                `/api/orders/${order._id}/pay`,
+                                { 
+                                  id: 'PAYPAL_TEST_' + Date.now(),
+                                  status: 'COMPLETED',
+                                  payer: { 
+                                    email_address: 'test@paypal.com',
+                                    name: { given_name: 'Test', surname: 'User' }
+                                  },
+                                  update_time: new Date().toISOString()
+                                },
+                                {
+                                  headers: { authorization: `Bearer ${userInfo.token}` },
+                                }
+                              );
+                              dispatch({ type: 'PAY_SUCCESS', payload: data });
+                              toast.success('PayPal payment completed successfully!');
+                            } catch (err) {
+                              dispatch({ type: 'PAY_FAIL', payload: getError(err) });
+                              toast.error(getError(err));
+                            }
+                          }}
+                        >
+                          Simulate PayPal Payment
+                        </Button>
+                        <div className="mt-3">
+                          {isPending ? (
+                            <LoadingBox />
+                          ) : (
+                            <div>
+                              <small className="text-muted">Or use real PayPal sandbox:</small>
+                              <PayPalButtons
+                                createOrder={createOrder}
+                                onApprove={onApprove}
+                                onError={onError}
+                              ></PayPalButtons>
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    ) : order.paymentMethod === 'Google Pay' ? (
+                      <div>
+                        <MessageBox variant="info">
+                          Google Pay Test Payment - Click below to simulate payment
+                        </MessageBox>
+                        <Button
+                          type="button"
+                          variant="success"
+                          onClick={async () => {
+                            try {
+                              dispatch({ type: 'PAY_REQUEST' });
+                              const { data } = await axios.put(
+                                `/api/orders/${order._id}/pay`,
+                                { 
+                                  id: 'GOOGLEPAY_TEST_' + Date.now(),
+                                  status: 'COMPLETED',
+                                  payer: { 
+                                    email_address: 'test@gmail.com',
+                                    name: { given_name: 'Test', surname: 'User' }
+                                  },
+                                  update_time: new Date().toISOString()
+                                },
+                                {
+                                  headers: { authorization: `Bearer ${userInfo.token}` },
+                                }
+                              );
+                              dispatch({ type: 'PAY_SUCCESS', payload: data });
+                              toast.success('Google Pay payment completed successfully!');
+                            } catch (err) {
+                              dispatch({ type: 'PAY_FAIL', payload: getError(err) });
+                              toast.error(getError(err));
+                            }
+                          }}
+                        >
+                          Simulate Google Pay Payment
+                        </Button>
+                      </div>
                     ) : (
                       <div>
-                        <PayPalButtons
-                          createOrder={createOrder} //run when you click on the paypal button
-                          onApprove={onApprove} //run when you have a succedful payment
-                          onError={onError}
-                        ></PayPalButtons>
+                        {isPending ? (
+                          <LoadingBox />
+                        ) : (
+                          <div>
+                            <PayPalButtons
+                              createOrder={createOrder}
+                              onApprove={onApprove}
+                              onError={onError}
+                            ></PayPalButtons>
+                          </div>
+                        )}
                       </div>
                     )}
-                    {/*if loadingPay is true show LoadingBox*/}
                     {loadingPay && <LoadingBox></LoadingBox>}
                   </ListGroup.Item>
                 )}

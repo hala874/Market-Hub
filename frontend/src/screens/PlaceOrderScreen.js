@@ -10,7 +10,7 @@ import CheckoutSteps from '../components/CheckoutSteps';
 import Axios from 'axios';
 import React, { useContext, useEffect, useReducer } from 'react';
 import { toast } from 'react-toastify';
-import { getError } from '../utils';
+import { getError, calculateShippingPrice } from '../utils';
 import LoadingBox from '../components/LoadingBox';
 
 
@@ -46,8 +46,8 @@ export default function PlaceOrderScreen() {
   
   // Calculating itemsPrice - the total price of all items in the cart
   cart.itemsPrice = round2 ( cart.cartItems.reduce((a, c) => a + c.quantity * c.price, 0) );
-  // Calculating shippingPrice based on itemsPrice (0 (free shipping) or 10)
-  cart.shippingPrice = cart.itemsPrice > 100 ? round2(0) : round2(10);
+  // Calculating shippingPrice based on country and itemsPrice
+  cart.shippingPrice = calculateShippingPrice(cart.itemsPrice, cart.shippingAddress.country);
   // Calculating taxPrice as 15% of itemsPrice
   cart.taxPrice = round2 (0.15 * cart.itemsPrice);
   // Calculating totalPrice by summing itemsPrice, shippingPrice, and taxPrice
@@ -179,8 +179,13 @@ export default function PlaceOrderScreen() {
                 </ListGroup.Item>
                 <ListGroup.Item>
                   <Row>
-                    <Col>Shipping</Col>
-                    <Col>${cart.shippingPrice.toFixed(2)}</Col>
+                    <Col>Shipping to {cart.shippingAddress.country}</Col>
+                    <Col>
+                      ${cart.shippingPrice.toFixed(2)}
+                      {cart.shippingPrice === 0 && (
+                        <small className="text-success d-block">Free shipping!</small>
+                      )}
+                    </Col>
                   </Row>
                 </ListGroup.Item>
                 <ListGroup.Item>

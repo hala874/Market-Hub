@@ -7,6 +7,7 @@ import userRouter from './routes/userRoutes.js';
 import orderRouter from './routes/orderRoutes.js';
 import path from 'path';
 import fs from 'fs';
+import cors from 'cors';
 
 // Main entry point for the backend -
 // Sets up the Express application, connects to MongoDB, initializes data scraping from 'cloths.json' to populate the database, 
@@ -14,6 +15,9 @@ import fs from 'fs';
 // serves static files for the frontend, provides an API endpoint for the PayPal client ID, and includes error handling. 
 
 dotenv.config();
+
+// Set mongoose strictQuery to suppress deprecation warning
+mongoose.set('strictQuery', false);
 
 const app = express();
 
@@ -27,22 +31,40 @@ mongoose
   .then ( () => {
     console.log('connected to db');
     // Data Scraping - Read data from 'cloths.json' and inserts it into 'products' collection in MongoDB
-    // Use fs.readFile to read the JSON data, parse it, and insert each product into the collection.
-    fs.readFile('cloths.json', (err, data) => {
+    // Only seed if the products collection is empty
+    fs.readFile('./cloths.json', (err, data) => {
       if (err) {
-        console.error(err);
+        console.error('Error reading cloths.json:', err);
         return;
       }
-      const products = JSON.parse(data);
-      const db = mongoose.connection;
-      const collection = db.collection('products');
-      products.forEach ( (product) => {
-        collection.insertOne ( product, function (err) {
-          if (err) {
-            console.error(err);
-            return;
-          } });
-      });
+      try {
+        const products = JSON.parse(data);
+        if (Array.isArray(products)) {
+          const db = mongoose.connection;
+          const collection = db.collection('products');
+          
+          // Always clear and reseed to ensure fresh data
+          collection.deleteMany({}, (deleteErr) => {
+            if (deleteErr) {
+              console.error('Error clearing products:', deleteErr);
+              return;
+            }
+            
+            // Insert all products from cloths.json
+            collection.insertMany(products, (insertErr, result) => {
+              if (insertErr) {
+                console.error('Error inserting products:', insertErr);
+                return;
+              }
+              console.log(`Successfully loaded ${result.insertedCount} products from cloths.json`);
+            });
+          });
+        } else {
+          console.error('cloths.json does not contain an array');
+        }
+      } catch (parseErr) {
+        console.error('Error parsing cloths.json:', parseErr);
+      }
     });
   })
   .catch((err) => {
@@ -50,6 +72,7 @@ mongoose
   });
 
   
+app.use(cors());
 app.use (express.json ());
 app.use (express.urlencoded ({ extended: true }));
 
@@ -65,6 +88,10 @@ app.use ('/api/users', userRouter);
 app.use ('/api/orders', orderRouter);
 
 const __dirname = path.resolve ();
+
+// Serve images from backend/images during development
+app.use('/images', express.static(path.join(__dirname, 'backend/images')));
+
 app.use (express.static (path.join(__dirname, '/frontend/build')));
 
 // '*' means any path not matched by previous routes

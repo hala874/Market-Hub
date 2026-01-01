@@ -5,6 +5,7 @@ import Rating from './Rating';
 import axios from 'axios';
 import { useContext, useState } from 'react';
 import { Store } from '../Store';
+import { toast } from 'react-toastify';
 
 
 
@@ -19,6 +20,30 @@ function Product (props) {
 
   // State to manage the "Add to Cart" button click animation
   const [isClicked, setIsClicked] = useState (false);
+  // State to handle image loading errors
+  const [imageError, setImageError] = useState(false);
+
+  // Function to handle image loading errors
+  const handleImageError = () => {
+    setImageError(true);
+  };
+
+  // Function to create a placeholder image
+  const getPlaceholderImage = (productName) => {
+    const colors = {
+      'Gray T-shirt': '#dddddd',
+      'Workout blue set': '#4285f4',
+      'White Pants': '#f8f9fa',
+      'Crop cotton shirt': '#fef3c7'
+    };
+    const color = colors[productName] || '#e5e7eb';
+    return `data:image/svg+xml;base64,${btoa(`
+      <svg width="300" height="300" xmlns="http://www.w3.org/2000/svg">
+        <rect width="100%" height="100%" fill="${color}"/>
+        <text x="50%" y="50%" font-size="16" text-anchor="middle" dy=".3em" fill="#6b7280">${productName}</text>
+      </svg>
+    `)}`;
+  };
 
   
 // Function to handle adding the product to the cart
@@ -34,7 +59,7 @@ function Product (props) {
 
     // Check if the product is still in stock
     if (data.countInStock < quantity) {
-      window.alert('Sorry. Product is out of stock');
+      toast.error('Sorry. Product is out of stock');
       return;
     }
 
@@ -66,7 +91,18 @@ function Product (props) {
     <Card>
           {/* <Link> from react-router-dom used to navigate to the individual product page. */}
       <Link to={`/product/${product.slug}`}>
-        <img src={product.image} className="card-img-top" alt={product.name} />
+        <img 
+          src={imageError ? getPlaceholderImage(product.name) : product.image} 
+          className="card-img-top" 
+          alt={product.name}
+          onError={handleImageError}
+          style={{
+            width: '100%',
+            height: '250px',
+            objectFit: 'cover',
+            backgroundColor: '#f8f9fa'
+          }}
+        />
       </Link>
 
       <Card.Body>

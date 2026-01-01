@@ -1,21 +1,28 @@
 {
-  "name": "react-final-project",
+  "name": "markethub-ecommerce",
   "version": "1.0.0",
-  "description": "```\r $ cd our-website\r $ cd backend\r $ npm i\r $ npm start\r ```",
+  "description": "Full-stack e-commerce application built with React and Node.js",
   "main": "index.js",
   "scripts": {
-    "build": "cd backend && npm install && cd ../frontend && npm install --force && npm run build",
+    "dev": "concurrently \"npm run server\" \"npm run client\"",
+    "server": "cd backend && npm start",
+    "client": "cd frontend && npm start",
+    "build": "cd backend && npm install && cd ../frontend && npm install && npm run build",
     "start": "node backend/server.js",
+    "install-all": "npm install && cd backend && npm install && cd ../frontend && npm install",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "repository": {
-    "type": "git",
-    "url": "git+https://github.com/shanibider/React-final-project.git"
-  },
+  "type": "git",
+  "url": "https://github.com/hala874/markethub-ecommerce.git" 
+},
   "author": "",
   "license": "ISC",
   "bugs": {
-    "url": "https://github.com/shanibider/React-final-project/issues"
-  },
-  "homepage": "https://github.com/shanibider/React-final-project#readme"
+  "url": "https://github.com/hala874/markethub-ecommerce/issues" 
+},
+  "homepage": "https://github.com/hala874/markethub-ecommerce",
+  "devDependencies": {
+    "concurrently": "^7.6.0"
+  }
 }

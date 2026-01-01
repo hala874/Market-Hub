@@ -11,6 +11,7 @@ import Button from 'react-bootstrap/Button';
 import Card from 'react-bootstrap/Card';
 import axios from 'axios';
 import { useNavigate } from 'react-router-dom';
+import { toast } from 'react-toastify';
 
 
 // CartScreen mainly deals with updating the cart, removing items, and providing a clear interface for the user to see and manage their shopping cart.
@@ -32,7 +33,7 @@ export default function CartScreen() {
    // If the product is available, it dispatches an action (CART_ADD_ITEM) to update the cart with the new quantity.
    const { data } = await axios.get(`/api/products/${item._id}`, { quantity });
     if (data.countInStock < quantity) {
-      window.alert('Sorry. Product is out of stock');
+      toast.error('Sorry. Product is out of stock');
       return;
     }
     ctxDispatch({

@@ -15,6 +15,7 @@ import {
   getDocs,
 } from 'firebase/firestore';
 import { isAuth, isAdmin, generateToken } from '../utils.js';
+import User from '../models/userModel.js';
 
 
 // userRouter is a dedicated router that you can use to organize and manage routes related to user functionality.

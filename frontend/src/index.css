@@ -6,6 +6,56 @@ body {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
+
+/* Carousel Animations */
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes bounce {
+  0%, 20%, 50%, 80%, 100% {
+    transform: translateY(0);
+  }
+  40% {
+    transform: translateY(-10px);
+  }
+  60% {
+    transform: translateY(-5px);
+  }
+}
+
+.hero-carousel .carousel-indicators button {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  margin: 0 5px;
+  background-color: rgba(255, 255, 255, 0.5);
+  border: 2px solid rgba(255, 255, 255, 0.8);
+}
+
+.hero-carousel .carousel-indicators .active {
+  background-color: white;
+  transform: scale(1.2);
+}
+
+.hero-carousel .carousel-control-prev,
+.hero-carousel .carousel-control-next {
+  width: 5%;
+  opacity: 0.8;
+}
+
+.hero-carousel .carousel-control-prev:hover,
+.hero-carousel .carousel-control-next:hover {
+  opacity: 1;
+}
+
 .site-container {
   min-height: 100vh;
 }
@@ -186,4 +236,317 @@ main {
 .how-to-title {
   padding: 1.5rem 0 0.5rem 0;
   color: #14213d;
+}
+
+/* AI Features Styling */
+.ai-features-section {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  border-radius: 10px;
+  padding: 15px;
+  margin: 10px 0;
+}
+
+.ai-features-section h6 {
+  color: white;
+  margin-bottom: 15px;
+  text-align: center;
+}
+
+.virtual-tryon-btn {
+  background: linear-gradient(45deg, #FF6B6B, #4ECDC4);
+  border: none;
+  transition: transform 0.2s;
+}
+
+.virtual-tryon-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+}
+
+.size-guide-btn {
+  background: linear-gradient(45deg, #4ECDC4, #45B7D1);
+  border: none;
+  transition: transform 0.2s;
+}
+
+.size-guide-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+}
+
+.ar-viz-btn {
+  background: linear-gradient(45deg, #FFA726, #FF7043);
+  border: none;
+  transition: transform 0.2s;
+}
+
+.ar-viz-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+}
+
+/* Virtual Try-On Modal Styling */
+.virtual-tryon-modal .modal-content {
+  border-radius: 15px;
+  overflow: hidden;
+}
+
+.virtual-tryon-modal .modal-header {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  border: none;
+}
+
+/* Size Guide Modal Styling */
+.size-guide-modal .modal-content {
+  border-radius: 15px;
+}
+
+.size-guide-modal .modal-header {
+  background: linear-gradient(135deg, #4ECDC4 0%, #45B7D1 100%);
+  color: white;
+  border: none;
+}
+
+/* AR Visualization Modal Styling */
+.ar-viz-modal .modal-content {
+  border-radius: 15px;
+}
+
+.ar-viz-modal .modal-header {
+  background: linear-gradient(135deg, #FFA726 0%, #FF7043 100%);
+  color: white;
+  border: none;
+}
+
+/* Camera preview styling */
+.camera-preview {
+  border-radius: 10px;
+  box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+  overflow: hidden;
+}
+
+/* 3D Model container */
+.model-3d-container {
+  background: radial-gradient(circle, #f8f9fa 0%, #e9ecef 100%);
+  border-radius: 10px;
+  position: relative;
+  overflow: hidden;
+}
+
+/* AI recommendation alerts */
+.ai-recommendation {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  border: none;
+  border-radius: 10px;
+}
+
+/* Measurement input styling */
+.measurement-input {
+  border-radius: 8px;
+  border: 2px solid #e9ecef;
+  transition: border-color 0.2s;
+}
+
+.measurement-input:focus {
+  border-color: #667eea;
+  box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+}
+
+/* Size chart table styling */
+.size-chart-table {
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+}
+
+.size-chart-table th {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  border: none;
+}
+
+.size-chart-table td {
+  border-color: #e9ecef;
+}
+
+/* AR controls */
+.ar-controls {
+  position: absolute;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(0,0,0,0.8);
+  color: white;
+  padding: 10px 20px;
+  border-radius: 25px;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+/* Loading animations */
+.ai-loading {
+  display: inline-block;
+  animation: pulse 1.5s ease-in-out infinite alternate;
+}
+
+@keyframes pulse {
+  from { opacity: 1; }
+  to { opacity: 0.5; }
+}
+
+/* Responsive adjustments for AI features */
+@media (max-width: 768px) {
+  .ai-features-section {
+    padding: 10px;
+  }
+  
+  .virtual-tryon-modal .modal-dialog,
+  .size-guide-modal .modal-dialog,
+  .ar-viz-modal .modal-dialog {
+    margin: 10px;
+  }
+}
+
+/* AI Features Styling */
+.ai-feature-btn {
+  transition: all 0.3s ease;
+  border-radius: 8px;
+  font-weight: 500;
+}
+
+.ai-feature-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.ai-feature-btn i {
+  font-size: 1.2em;
+  margin-bottom: 4px;
+}
+
+.ai-feature-btn small {
+  font-size: 0.75em;
+  font-weight: 600;
+}
+
+/* Virtual Try-On Modal */
+.virtual-tryon-canvas {
+  border: 2px solid #28a745;
+  border-radius: 10px;
+  box-shadow: 0 4px 20px rgba(40, 167, 69, 0.2);
+}
+
+/* Size Guide Progress */
+.size-confidence-bar {
+  height: 8px;
+  border-radius: 4px;
+  background: linear-gradient(90deg, #28a745, #20c997);
+}
+
+/* AR Visualization */
+.ar-container {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  border-radius: 15px;
+  padding: 20px;
+  color: white;
+}
+
+.ar-controls {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 1000;
+}
+
+/* AI Feature Cards */
+.ai-feature-card {
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+  border: none;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.ai-feature-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+}
+
+.ai-feature-card.selected {
+  border: 2px solid #007bff;
+  box-shadow: 0 0 20px rgba(0, 123, 255, 0.3);
+}
+
+/* AI Confidence Score */
+.confidence-score {
+  background: linear-gradient(135deg, #28a745, #20c997);
+  color: white;
+  padding: 15px;
+  border-radius: 10px;
+  text-align: center;
+}
+
+.confidence-score h3 {
+  margin: 0;
+  font-size: 2.5em;
+  font-weight: bold;
+}
+
+/* Size Recommendation Display */
+.size-recommendation {
+  background: linear-gradient(135deg, #28a745, #34ce57);
+  color: white;
+  padding: 20px;
+  border-radius: 15px;
+  text-align: center;
+  box-shadow: 0 8px 25px rgba(40, 167, 69, 0.3);
+}
+
+.size-recommendation .display-4 {
+  font-weight: 900;
+  text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+}
+
+/* Loading Animations */
+.ai-loading {
+  display: inline-block;
+  animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+  0% { opacity: 1; }
+  50% { opacity: 0.5; }
+  100% { opacity: 1; }
+}
+
+/* AI Success Animations */
+.ai-success-animation {
+  animation: successPulse 0.6s ease-in-out;
+}
+
+@keyframes successPulse {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.05); }
+  100% { transform: scale(1); }
+}
+
+/* Responsive AI Features */
+@media (max-width: 768px) {
+  .ai-feature-btn {
+    padding: 8px 4px;
+  }
+  
+  .ai-feature-btn i {
+    font-size: 1em;
+  }
+  
+  .ai-feature-btn small {
+    font-size: 0.7em;
+  }
+  
+  .size-recommendation .display-4 {
+    font-size: 2.5rem;
+  }
 }

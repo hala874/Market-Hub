@@ -6,6 +6,8 @@ import context from "react-bootstrap/esm/AccordionContext";
 import { Navigate, useNavigate } from "react-router-dom";
 import { Store } from "../Store";
 import CheckoutSteps from "../components/CheckoutSteps";
+import { validatePostalCode } from "../utils";
+import { toast } from 'react-toastify';
 
 export default function ShippingAddressScreen() {
   const navigate = useNavigate();
@@ -34,6 +36,13 @@ export default function ShippingAddressScreen() {
 
   const submitHandler = (e) => {
     e.preventDefault();
+    
+    // Validate postal code for the selected country
+    if (!validatePostalCode(postalCode, country)) {
+      toast.error(`Please enter a valid postal code for ${country}`);
+      return;
+    }
+    
     ctxDispatch({
       type: "SAVE_SHIPPING_ADDRESS",
       payload: {
@@ -102,10 +111,29 @@ export default function ShippingAddressScreen() {
             <Form.Control
               value={postalCode}
               onChange={(e) => setPostalCode(e.target.value)}
-              pattern="[0-9]{6,}$"
-              title=" Please enter a valid postal code"
+              placeholder={
+                country === "Ethiopia" ? "e.g., 1000 or 12345" :
+                country === "USA" ? "e.g., 12345 or 12345-6789" :
+                country === "Canada" ? "e.g., K1A 0A6" :
+                country === "UK" ? "e.g., SW1A 1AA" :
+                country === "Germany" ? "e.g., 10115" :
+                country === "Australia" ? "e.g., 2000" :
+                "Enter postal code"
+              }
               required
             />
+            {country && (
+              <Form.Text className="text-muted">
+                {country === "Ethiopia" && "Ethiopian postal codes are 4-5 digits (e.g., 1000, 12345)"}
+                {country === "USA" && "US ZIP codes are 5 digits or 5+4 format (e.g., 12345 or 12345-6789)"}
+                {country === "Canada" && "Canadian postal codes follow A1A 1A1 format"}
+                {country === "UK" && "UK postcodes follow formats like SW1A 1AA"}
+                {country === "Germany" && "German postal codes are 5 digits"}
+                {country === "Australia" && "Australian postcodes are 4 digits"}
+                {!["Ethiopia", "USA", "Canada", "UK", "Germany", "Australia"].includes(country) && 
+                 "Please enter a valid postal code for your country"}
+              </Form.Text>
+            )}
           </Form.Group>
           <Form.Group className="mb-3" controlId="country">
             <Form.Label>Country</Form.Label>
@@ -116,15 +144,37 @@ export default function ShippingAddressScreen() {
               required
             >
               <option value="">Select a country...</option>
-              <option value="I">Israel</option>
+              <option value="Ethiopia">Ethiopia</option>
               <option value="USA">United States</option>
-              <option value="NV">NeverLand</option>
-              <option value="HW">Hogworts</option>
-              <option value="Nar">Narnia</option>
-              <option value="SP">South Park</option>
-              <option value="WOW">World Of Warcraft</option>
-              <option value="LOL">Leauge Of Legends</option>
+              <option value="Canada">Canada</option>
+              <option value="UK">United Kingdom</option>
+              <option value="Germany">Germany</option>
+              <option value="France">France</option>
+              <option value="Italy">Italy</option>
+              <option value="Spain">Spain</option>
+              <option value="Australia">Australia</option>
+              <option value="Japan">Japan</option>
+              <option value="China">China</option>
+              <option value="India">India</option>
+              <option value="Brazil">Brazil</option>
+              <option value="Mexico">Mexico</option>
+              <option value="South Africa">South Africa</option>
+              <option value="Nigeria">Nigeria</option>
+              <option value="Kenya">Kenya</option>
+              <option value="Egypt">Egypt</option>
             </Form.Control>
+            {country && (
+              <Form.Text className="text-muted">
+                {country === "Ethiopia" && "Shipping: $15 (Free on orders over $150)"}
+                {country === "USA" && "Shipping: $10 (Free on orders over $100)"}
+                {country === "Canada" && "Shipping: $12 (Free on orders over $120)"}
+                {country === "UK" && "Shipping: $8 (Free on orders over $80)"}
+                {country === "Germany" && "Shipping: $9 (Free on orders over $90)"}
+                {country === "Australia" && "Shipping: $20 (Free on orders over $200)"}
+                {!["Ethiopia", "USA", "Canada", "UK", "Germany", "Australia"].includes(country) && 
+                 "Shipping rates vary by country"}
+              </Form.Text>
+            )}
           </Form.Group>
           <div className="mb-3">
             <Button variant="primary" type="submit">

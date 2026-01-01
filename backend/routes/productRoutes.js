@@ -79,7 +79,7 @@ productRouter.delete(
     // Find the product by ID and remove it from the database
     const product = await Product.findById(req.params.id);   
     if (product) {
-      await product.remove(); 
+      await Product.findByIdAndDelete(req.params.id); 
       res.send({ message: 'Product Deleted' }); 
     } else {
       res.status(404).send({ message: 'Product Not Found' });
@@ -122,6 +122,53 @@ productRouter.post(
         res.status(201).send({
         message: 'Review Created',
         review: updatedProduct.reviews [updatedProduct.reviews.length - 1],
+        numReviews: product.numReviews,
+        rating: product.rating,
+      });
+    } else {
+      res.status(404).send({ message: 'Product Not Found' });
+    }
+  })
+);
+
+// Define a route to handle DELETE requests to the /:id/reviews/:reviewId URL of the product router (for deleting a review)
+productRouter.delete(
+  '/:id/reviews/:reviewId',
+  isAuth,
+  expressAsyncHandler(async (req, res) => {
+    const productId = req.params.id;
+    const reviewId = req.params.reviewId;
+    const product = await Product.findById(productId);
+
+    if (product) {
+      // Find the review to delete
+      const reviewIndex = product.reviews.findIndex((x) => x._id.toString() === reviewId);
+      
+      if (reviewIndex === -1) {
+        return res.status(404).send({ message: 'Review Not Found' });
+      }
+
+      const review = product.reviews[reviewIndex];
+      
+      // Check if the user is authorized to delete this review (only the review author can delete)
+      if (review.name !== req.user.name) {
+        return res.status(403).send({ message: 'Not authorized to delete this review' });
+      }
+
+      // Remove the review from the array
+      product.reviews.splice(reviewIndex, 1);
+      
+      // Recalculate the number of reviews and average rating
+      product.numReviews = product.reviews.length;
+      product.rating = product.reviews.length > 0 
+        ? product.reviews.reduce((a, c) => c.rating + a, 0) / product.reviews.length 
+        : 0;
+
+      // Save the updated product to db
+      await product.save();
+      
+      res.send({
+        message: 'Review Deleted',
         numReviews: product.numReviews,
         rating: product.rating,
       });
@@ -187,7 +234,7 @@ productRouter.get(
     const order = query.order || '';
     const searchQuery = query.query || '';
 
-    // Define filters based on query parameters
+    // Define filters based on query parameters .suggestion
     const queryFilter =
       searchQuery && searchQuery !== 'all'
         ? {

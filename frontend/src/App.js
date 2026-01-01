@@ -1,8 +1,6 @@
 import React, { useContext, useState, useEffect } from 'react';
 import {
   BrowserRouter,
-  BrowserRouter as Router,
-  Form,
   Route,
   Routes,
 } from 'react-router-dom';
@@ -28,7 +26,6 @@ import OrderHistoryScreen from './screens/OrderHistoryScreen';
 import ProfileScreen from './screens/ProfileScreen';
 import { getError } from './utils';
 import axios from 'axios';
-import { Toast } from 'react-bootstrap';
 import SearchBox from './components/SearchBox';
 import SearchScreen from './screens/SearchScreen';
 import { toast, ToastContainer } from 'react-toastify';
@@ -83,7 +80,7 @@ export default function App() {
         const { data } = await axios.get (`/api/products/categories`);
         setCategories(data);
       } catch (err) {
-        Toast.error(getError(err));
+        toast.error(getError(err));
       }
     };
     fetchCategories();  // Call the fetchCategories function when the component mounts.
@@ -118,7 +115,7 @@ export default function App() {
                 <i className="fas fa-bars"></i>
               </Button>
               <LinkContainer to="/">
-                <Navbar.Brand className="brand-name">Anastacia</Navbar.Brand>
+                <Navbar.Brand className="brand-name">MarketHub</Navbar.Brand>
               </LinkContainer>
 
               {/*header menu*/}
